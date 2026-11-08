@@ -2,7 +2,9 @@
 __pycache__/
 *.py[codz]
 *$py.class
-
+*.pyc
+.ipynb_checkpoints/
+Thumbs.db
 # C extensions
 *.so
 
@@ -151,6 +153,7 @@ activemq-data/
 
 # Environments
 .env
+.env.*
 .envrc
 .venv
 env/
