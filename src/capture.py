@@ -6,7 +6,7 @@ import serial
 
 PORT = "COM3"
 DURATION = 30
-OUTPUT = Path("data/pilote_4_zones_session_1.csv")
+OUTPUT = Path("data/pilote_4_zones_session_10.csv")
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 
