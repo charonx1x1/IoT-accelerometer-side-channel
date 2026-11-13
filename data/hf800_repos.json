@@ -1,0 +1,11 @@
+{
+  "fichier": "hf800_repos.csv",
+  "participant": "A",
+  "ordre": [],
+  "fs_mesuree": 804.9,
+  "duree_s": 10.0,
+  "depart_s": 1.5,
+  "intervalle_s": 2.0,
+  "date": "2026-11-11 15:23:00",
+  "info_arduino": "# FIN fs_mesuree=804.9 erreurs_i2c=0"
+}

@@ -1,0 +1,24 @@
+{
+  "fichier": "hf800_coin_session_10.csv",
+  "participant": "B",
+  "ordre": [
+    4,
+    4,
+    1,
+    3,
+    1,
+    4,
+    1,
+    2,
+    3,
+    3,
+    2,
+    2
+  ],
+  "fs_mesuree": 805.9,
+  "duree_s": 25.0,
+  "depart_s": 1.5,
+  "intervalle_s": 2.0,
+  "date": "2026-11-11 17:02:47",
+  "info_arduino": "# FIN fs_mesuree=805.9 erreurs_i2c=0"
+}
