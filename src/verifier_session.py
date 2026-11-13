@@ -1,13 +1,13 @@
 """
-Vérifie une session juste après l'enregistrement : les 12 frappes ont-elles bien été détectées ?
+Vérifie une session juste après l'enregistrement : les 12 frappes sont-elles toutes détectées,
+et chaque pic tombe-t-il au moment où sa zone a été annoncée ?
 
-Utilise exactement la même détection que le notebook 03 :
-  seuil = FACTEUR x maximum du bruit au repos (data/hf800_repos.csv), distance = 1,2 s.
+La détection est la même que dans les notebooks : seuil = facteur x maximum de l'amplitude
+au repos (par défaut data/hf800_coin_repos.csv), et au moins 1,2 s entre deux pics.
 
-Exemples :
-  python verifier_session.py data/hf800_session_2.csv
-  python verifier_session.py data/hf800_session_2.csv --facteur 2.5
-  python verifier_session.py data/hf800_session_2.csv --sans-figure
+Exemples, depuis la racine du dépôt :
+  python src/verifier_session.py data/hf800_coin_session_12.csv
+  python src/verifier_session.py data/hf800_coin_session_12.csv --facteur 2.5 --sans-figure
 """
 
 import argparse
@@ -32,7 +32,7 @@ def charger(chemin):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("session")
-    p.add_argument("--repos", default="data/hf800_repos.csv")
+    p.add_argument("--repos", default="data/hf800_coin_repos.csv")
     p.add_argument("--facteur", type=float, default=3.0)
     p.add_argument("--distance-s", type=float, default=1.2)
     p.add_argument("--sans-figure", action="store_true")

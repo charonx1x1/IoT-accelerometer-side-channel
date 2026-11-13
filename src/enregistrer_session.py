@@ -1,19 +1,18 @@
 """
 Enregistre une session avec le sketch acquisition_800hz.ino.
 
-- lance l'enregistrement sur l'Arduino ;
-- affiche au bon moment la zone à frapper (une frappe toutes les 2 s par défaut) ;
-- récupère les mesures et les enregistre au format CSV : t_s,x_g,y_g,z_g ;
-- écrit à côté un fichier .json avec l'ordre des zones, le participant et la fréquence mesurée.
+Le script lance l'enregistrement sur la carte, annonce la zone à frapper au bon moment
+(une frappe toutes les 2 s par défaut), puis récupère les mesures et écrit :
+- le CSV t_s,x_g,y_g,z_g ;
+- un .json à côté, avec l'ordre des zones, le participant et la fréquence mesurée.
 
-Installation :  pip install pyserial
-Exemples :
-  Repos (aucune frappe, ne pas toucher la table) :
-    python enregistrer_session.py --port /dev/ttyACM0 --sortie data/hf800_repos.csv --duree 10
-  Session de 12 frappes :
-    python enregistrer_session.py --port /dev/ttyACM0 --sortie data/hf800_session_1.csv \\
-        --participant A --ordre 3 1 4 2 2 4 1 3 4 2 3 1
-  Sans --ordre, un ordre aléatoire équilibré (3 frappes par zone) est tiré et enregistré.
+Exemples, depuis la racine du dépôt :
+  Repos, sans toucher la table :
+    python src/enregistrer_session.py --port /dev/ttyACM0 --sortie data/hf800_coin_repos.csv --duree 10
+  Session de 12 frappes, ordre tiré au hasard (3 frappes par zone) :
+    python src/enregistrer_session.py --port /dev/ttyACM0 --sortie data/hf800_coin_session_31.csv \\
+        --participant A
+  On peut aussi imposer l'ordre, par exemple avec --ordre 3 1 4 2 2 4 1 3 4 2 3 1.
 """
 
 import argparse
@@ -44,7 +43,7 @@ def attendre(ser, debut, timeout=30):
 
 def carte_libre(ser, timeout=60):
     """Envoie « p » jusqu'à ce que la carte réponde « # Pret ».
-    Si elle termine encore un enregistrement précédent, on vide ses données en attendant."""
+    Si elle est encore en train d'envoyer un enregistrement précédent, on jette ces données."""
     fin = time.monotonic() + timeout
     prochain_ping, videes, signale = 0.0, 0, False
     while time.monotonic() < fin:
@@ -63,8 +62,8 @@ def carte_libre(ser, timeout=60):
             if not signale:
                 print("  La carte est encore occupée par un enregistrement précédent, attente...")
                 signale = True
-    sys.exit("La carte ne répond pas. Vérifier que acquisition_800hz.ino (version avec la commande p) "
-             "est bien téléversé, appuyer sur reset, puis relancer.")
+    sys.exit("La carte ne répond pas. Vérifier que acquisition_800hz.ino est bien téléversé, "
+             "appuyer sur reset, puis relancer.")
 
 
 def main():

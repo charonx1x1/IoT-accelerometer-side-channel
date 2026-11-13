@@ -1,3 +1,7 @@
+// Acquisition à 100 Hz (premières expériences, montage centré).
+// Envoie en continu x,y,z en g, moins la moyenne mesurée au repos au démarrage.
+// Les mesures sont lues et enregistrées par src/capture.py.
+
 #include <Arduino_BMI270_BMM150.h>
 
 float baseX = 0, baseY = 0, baseZ = 0;
@@ -9,7 +13,7 @@ void setup() {
     while (1);
   }
 
-  // Mesurer l'acceleration au repos
+  // moyenne sur 150 mesures, carte immobile
   const int N = 150;
   int count = 0;
 

@@ -1,34 +1,30 @@
 /*
-  Projet IoT & IA - Localisation de frappes par vibrations
-  Acquisition à haute fréquence (800 Hz) avec l'accéléromètre BMI270 de la Nano 33 BLE Rev2
+  Acquisition à 800 Hz avec l'accéléromètre BMI270 de la Nano 33 BLE Rev2.
 
-  Pourquoi ce sketch ?
-  La bibliothèque Arduino_BMI270_BMM150 règle l'accéléromètre à 100 Hz, avec un filtre
-  interne étroit (OSR2). Une frappe ne dure alors que 2 à 3 échantillons.
-  Ce sketch :
-    1. initialise le capteur avec la bibliothèque officielle (chargement de la config Bosch) ;
-    2. réécrit ensuite le registre ACC_CONF (0x40) pour passer à 800 Hz, filtre "normal" ;
-    3. passe le bus I2C interne (Wire1) à 400 kHz ;
-    4. enregistre la session dans la RAM (aucun envoi pendant la mesure : pas de perte
-       d'échantillons à cause du port série) ;
-    5. envoie ensuite tout au PC, au même format CSV que vos sessions : t_s,x_g,y_g,z_g
+  Par défaut, la bibliothèque Arduino_BMI270_BMM150 règle l'accéléromètre à 100 Hz avec un
+  filtre interne étroit (OSR2) : une frappe ne dure alors que 2 ou 3 échantillons. Ici :
+    1. on initialise le capteur avec la bibliothèque (elle charge la configuration Bosch) ;
+    2. on réécrit le registre ACC_CONF (0x40) pour passer à 800 Hz, filtre "normal" ;
+    3. on passe le bus I2C interne (Wire1) à 400 kHz ;
+    4. la session est gardée en RAM, sans rien envoyer pendant la mesure, pour ne pas
+       perdre d'échantillons à cause du port série ;
+    5. tout est envoyé au PC à la fin, en CSV : t_s,x_g,y_g,z_g
 
-  Utilisation : avec le script enregistrer_session.py (recommandé), ou dans le moniteur série
-  en envoyant "s25" (enregistre 25 s).
+  Commandes série : "p" (la carte répond "# Pret" quand elle est libre) et "s<durée en s>",
+  par exemple "s25". En pratique, on passe par src/enregistrer_session.py.
 
-  Les axes sont remis dans le même repère que la bibliothèque (x = -y brut, y = -x brut),
-  pour rester comparables à vos anciennes données.
+  Les axes sont remis dans le repère de la bibliothèque (x = -y brut, y = -x brut) pour
+  rester comparables aux données enregistrées à 100 Hz.
 */
 
 #include "Arduino_BMI270_BMM150.h"
 #include <Wire.h>
 
-// ---------------- Réglages ----------------
+// Réglages
 const uint8_t ODR_CODE = 0x0B;   // 0x08 = 100 Hz | 0x09 = 200 | 0x0A = 400 | 0x0B = 800 | 0x0C = 1600
 const uint8_t BWP      = 0x02;   // 0x02 = "normal" (bande passante la plus large) ; la bibliothèque met 0x01
 const uint8_t PERF     = 1;      // mode performance (comme la bibliothèque)
 const uint32_t MAX_ECH = 20000;  // 20000 x 3 x 2 octets = 120 Ko de RAM -> 25 s à 800 Hz
-// ------------------------------------------
 
 const uint8_t ADR          = 0x68;  // adresse I2C du BMI270
 const uint8_t REG_ERR      = 0x02;
